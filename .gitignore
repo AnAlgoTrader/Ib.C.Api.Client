@@ -426,3 +426,4 @@ FodyWeavers.xsd
 #*.lscache
 /build
 /build-verify
+/build-script-test
