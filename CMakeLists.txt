@@ -27,7 +27,7 @@ foreach(proto_file IN LISTS PROTO_FILES)
         OUTPUT "${cc_file}" "${h_file}"
         COMMAND "${CMAKE_COMMAND}" -E make_directory "${PROTO_GENERATED_DIR}"
         COMMAND protobuf::protoc
-            --cpp_out="${PROTO_GENERATED_DIR}"
+            --cpp_out=${PROTO_GENERATED_DIR}
             -I "${PROTO_SOURCE_DIR}"
             "${proto_file}"
         DEPENDS "${proto_file}"
