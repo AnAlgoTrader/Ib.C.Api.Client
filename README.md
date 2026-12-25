@@ -1,29 +1,34 @@
 ﻿# Ib.C.Api.Client
 
-A C++ static library (C++23).
+C++23 rewrite workspace for the IBKR API.
+
+## Layout
+
+- `library/` - `Ib.C.Api.Client` static library (proto + C++ API)
+- `examples/` - standalone executable(s) that consume the library
 
 ## Build
 
-Windows (PowerShell):
+Windows (PowerShell), from the repo root:
 
 ```powershell
-.\scripts\build-windows.ps1
+.\build-windows.ps1
 ```
 
-Linux (bash):
+Linux (bash), from the repo root:
 
 ```bash
-./scripts/build-linux.sh
+./build-linux.sh
 ```
 
 Both scripts accept an optional configuration (default `Debug`) and build directory (default `build`):
 
 ```powershell
-.\scripts\build-windows.ps1 -Configuration Release -BuildDir build-release
+.\build-windows.ps1 -Configuration Release -BuildDir build-release
 ```
 
 ```bash
-./scripts/build-linux.sh Release build-release
+./build-linux.sh Release build-release
 ```
 
-This produces the `Ib.C.Api.Client` static library target.
+This builds the `Ib.C.Api.Client` library and the `ibkr_examples` executable (when `IBKR_BUILD_EXAMPLES=ON`, default).

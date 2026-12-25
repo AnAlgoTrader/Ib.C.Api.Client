@@ -7,7 +7,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
+$root = $PSScriptRoot
 $buildPath = Join-Path $root $BuildDir
 
 cmake -S $root -B $buildPath
@@ -20,7 +20,7 @@ if ($Clean) {
 }
 
 # Ninja replaces the static archive on link; fail early with a clear message if it is locked (common on Windows).
-$archive = Join-Path $buildPath 'libIb.C.Api.Client.a'
+$archive = Join-Path $buildPath 'library/libIb.C.Api.Client.a'
 if (Test-Path $archive) {
     try {
         $stream = [System.IO.File]::Open($archive, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
