@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(IbCppApiClientLibrary LANGUAGES CXX)
+project(Ib.Cpp.Api.Client LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -62,8 +62,11 @@ add_custom_command(
 
 add_custom_target(ibkr_proto_generate DEPENDS ${IBKR_PROTO_SRCS} ${IBKR_PROTO_HDRS})
 
+set_source_files_properties(${IBKR_PROTO_SRCS} ${IBKR_PROTO_HDRS} PROPERTIES GENERATED TRUE)
+
+# Generated protobuf C++ bindings (built as part of the Ib.Cpp.Api.Client library build)
 add_library(ibkr_proto STATIC ${IBKR_PROTO_SRCS} ${IBKR_PROTO_HDRS})
-add_library(ibkr::proto ALIAS ibkr_proto)
+add_library(Ib.Cpp.Api.Client::proto ALIAS ibkr_proto)
 add_dependencies(ibkr_proto ibkr_proto_generate)
 
 target_include_directories(ibkr_proto
@@ -86,7 +89,9 @@ if(TARGET Threads::Threads)
   target_link_libraries(ibkr_proto PUBLIC Threads::Threads)
 endif()
 
+# Convenience aggregate target for the project name.
+add_custom_target(Ib.Cpp.Api.Client ALL DEPENDS ibkr_proto)
+
 message(STATUS "IBKR proto dir: ${IBKR_PROTO_DIR}")
-message(STATUS "IBKR proto files: ${IBKR_PROTO_FILES}")
 list(LENGTH IBKR_PROTO_FILES IBKR_PROTO_COUNT)
 message(STATUS "IBKR proto count: ${IBKR_PROTO_COUNT}")
