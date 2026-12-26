@@ -6,11 +6,11 @@ namespace observers {
 
 // Marker base for all observers. Domain-specific observer interfaces derive from this,
 // so a single observer object can implement callbacks for multiple business domains.
-class IIbObserver {
+class IbObserver {
 public:
-    virtual ~IIbObserver() = default;
+    virtual ~IbObserver() = default;
 };
 
-using ObserverPtr = std::shared_ptr<IIbObserver>;
+using ObserverPtr = std::shared_ptr<IbObserver>;
 
 }  // namespace observers

@@ -3,7 +3,7 @@
 #include <thread>
 
 #include "IbClient.h"
-#include "observers/IConnectionObserver.h"
+#include "observers/ConnectionObserver.h"
 
 class MyObserver : public observers::DefaultConnectionObserver {
 public:

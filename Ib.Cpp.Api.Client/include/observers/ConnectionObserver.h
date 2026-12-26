@@ -6,7 +6,7 @@
 #include "ManagedAccounts.pb.h"
 #include "NextValidId.pb.h"
 
-#include "observers/IIbObserver.h"
+#include "observers/IbObserver.h"
 
 namespace observers {
 
@@ -16,7 +16,7 @@ struct ConnectAck {
 };
 
 // Session/connection domain callbacks. All API payloads are protobuf messages.
-class IConnectionObserver : public IIbObserver {
+class ConnectionObserver : public IbObserver {
 public:
     // Sent after the v100+ handshake, before StartApiRequest.
     virtual void onConnectAck(const ConnectAck& /*ack*/) {}
@@ -31,6 +31,6 @@ public:
 };
 
 // Convenience base with no-op implementations, so users override only what they need.
-class DefaultConnectionObserver : public IConnectionObserver {};
+class DefaultConnectionObserver : public ConnectionObserver {};
 
 }  // namespace observers

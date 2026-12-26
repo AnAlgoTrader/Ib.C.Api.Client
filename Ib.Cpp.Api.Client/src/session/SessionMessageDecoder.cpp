@@ -5,7 +5,7 @@
 #include "NextValidId.pb.h"
 
 #include "core/Protocol.h"
-#include "observers/IConnectionObserver.h"
+#include "observers/ConnectionObserver.h"
 
 namespace session {
 
@@ -19,8 +19,8 @@ bool SessionMessageDecoder::decode(int baseMsgId, std::string_view payload) {
             if (!msg.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) {
                 return true;
             }
-            observers_.notify<observers::IConnectionObserver>(
-                [&](observers::IConnectionObserver& observer) { observer.onNextValidId(msg); });
+            observers_.notify<observers::ConnectionObserver>(
+                [&](observers::ConnectionObserver& observer) { observer.onNextValidId(msg); });
             return true;
         }
         case core::kInManagedAccounts: {
@@ -28,8 +28,8 @@ bool SessionMessageDecoder::decode(int baseMsgId, std::string_view payload) {
             if (!msg.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) {
                 return true;
             }
-            observers_.notify<observers::IConnectionObserver>(
-                [&](observers::IConnectionObserver& observer) { observer.onManagedAccounts(msg); });
+            observers_.notify<observers::ConnectionObserver>(
+                [&](observers::ConnectionObserver& observer) { observer.onManagedAccounts(msg); });
             return true;
         }
         case core::kInErrorMsg: {
@@ -37,8 +37,8 @@ bool SessionMessageDecoder::decode(int baseMsgId, std::string_view payload) {
             if (!msg.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) {
                 return true;
             }
-            observers_.notify<observers::IConnectionObserver>(
-                [&](observers::IConnectionObserver& observer) { observer.onError(msg); });
+            observers_.notify<observers::ConnectionObserver>(
+                [&](observers::ConnectionObserver& observer) { observer.onError(msg); });
             return true;
         }
         default:

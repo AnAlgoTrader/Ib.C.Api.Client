@@ -7,7 +7,7 @@
 
 #include "core/MessageFramer.h"
 #include "core/Protocol.h"
-#include "observers/IConnectionObserver.h"
+#include "observers/ConnectionObserver.h"
 
 namespace session {
 
@@ -62,8 +62,8 @@ bool SessionService::connect(const ConnectionOptions& options) {
         return false;
     }
 
-    observers_.notify<observers::IConnectionObserver>(
-        [&](observers::IConnectionObserver& observer) { observer.onConnectAck(ack); });
+    observers_.notify<observers::ConnectionObserver>(
+        [&](observers::ConnectionObserver& observer) { observer.onConnectAck(ack); });
 
     if (ack.serverVersion < core::kMinClientVer || ack.serverVersion > core::kMaxClientVer ||
         ack.serverVersion < core::kMinProtobufServerVer) {
@@ -97,8 +97,8 @@ void SessionService::disconnect() {
     }
 
     if (wasConnected) {
-        observers_.notify<observers::IConnectionObserver>(
-            [](observers::IConnectionObserver& observer) { observer.onConnectionClosed(); });
+        observers_.notify<observers::ConnectionObserver>(
+            [](observers::ConnectionObserver& observer) { observer.onConnectionClosed(); });
     }
 }
 
@@ -131,8 +131,8 @@ void SessionService::notifyError(int code, const std::string& message) {
     msg.set_errortime(nowMillis());
     msg.set_errorcode(code);
     msg.set_errormsg(message);
-    observers_.notify<observers::IConnectionObserver>(
-        [&](observers::IConnectionObserver& observer) { observer.onError(msg); });
+    observers_.notify<observers::ConnectionObserver>(
+        [&](observers::ConnectionObserver& observer) { observer.onError(msg); });
 }
 
 void SessionService::readLoop() {
@@ -164,8 +164,8 @@ void SessionService::readLoop() {
     if (running_.exchange(false)) {
         transport_.disconnect();
         notifyError(core::kErrSocketException, error);
-        observers_.notify<observers::IConnectionObserver>(
-            [](observers::IConnectionObserver& observer) { observer.onConnectionClosed(); });
+        observers_.notify<observers::ConnectionObserver>(
+            [](observers::ConnectionObserver& observer) { observer.onConnectionClosed(); });
     }
 }
 

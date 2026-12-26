@@ -5,7 +5,7 @@
 #include "ConnectionOptions.h"
 #include "core/MessageDispatcher.h"
 #include "core/ObserverRegistry.h"
-#include "observers/IIbObserver.h"
+#include "observers/IbObserver.h"
 #include "session/SessionMessageDecoder.h"
 #include "session/SessionService.h"
 

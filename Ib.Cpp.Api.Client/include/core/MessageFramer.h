@@ -5,7 +5,7 @@
 #include <string_view>
 
 #include "core/Protocol.h"
-#include "observers/IConnectionObserver.h"
+#include "observers/ConnectionObserver.h"
 
 namespace core {
 

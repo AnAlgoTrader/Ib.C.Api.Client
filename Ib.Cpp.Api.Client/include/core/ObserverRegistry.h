@@ -3,7 +3,7 @@
 #include <mutex>
 #include <vector>
 
-#include "observers/IIbObserver.h"
+#include "observers/IbObserver.h"
 
 namespace core {
 
