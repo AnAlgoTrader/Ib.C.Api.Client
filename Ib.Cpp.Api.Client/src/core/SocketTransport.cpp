@@ -78,12 +78,15 @@ namespace core {
 
         size_t sent = 0;
         while (sent < data.size()) {
-            if (const ssize_t n = send(socketFd, data.data() + sent, data.size() - sent, MSG_NOSIGNAL); n > 0) {
+            ssize_t n;
+            do {
+                n = send(socketFd, data.data() + sent, data.size() - sent, MSG_NOSIGNAL);
+            } while (n < 0 && errno == EINTR);
+
+            if (n > 0) {
                 sent += static_cast<size_t>(n);
-            } else if (n < 0 && errno == EINTR) {
-                continue;
             } else {
-                error = std::string("Send failed: ") + std::strerror(errno);
+                error = std::string("Send failed: ") + (n == 0 ? "connection closed" : std::strerror(errno));
                 disconnect();
                 return false;
             }
@@ -99,14 +102,17 @@ namespace core {
                 error = "Connection closed";
                 return false;
             }
-            if (const ssize_t n = recv(socketFd, buffer + received, size - received, 0); n > 0) {
+            ssize_t n;
+            do {
+                n = recv(socketFd, buffer + received, size - received, 0);
+            } while (n < 0 && errno == EINTR);
+
+            if (n > 0) {
                 received += static_cast<size_t>(n);
             } else if (n == 0) {
                 error = "Connection closed by peer";
                 disconnect();
                 return false;
-            } else if (errno == EINTR) {
-                continue;
             } else {
                 error = std::string("Receive failed: ") + std::strerror(errno);
                 disconnect();
