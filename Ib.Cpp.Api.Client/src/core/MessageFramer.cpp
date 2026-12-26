@@ -32,15 +32,14 @@ namespace core {
         ack.serverVersion = static_cast<int>(version);
         if (ack.serverVersion >= 20) {
             const auto rest = payload.substr(firstNull + 1);
-            const auto secondNull = rest.find('\0');
-            if (secondNull != std::string_view::npos) {
+            if (const auto secondNull = rest.find('\0'); secondNull != std::string_view::npos) {
                 ack.twsTime = std::string(rest.substr(0, secondNull));
             }
         }
         return true;
     }
 
-    std::string MessageFramer::buildProtobufRequest(int baseMsgId, std::string_view serializedPayload) {
+    std::string MessageFramer::buildProtobufRequest(const int baseMsgId, const std::string_view serializedPayload) {
         std::string body;
         body.reserve(kRawIntLen + serializedPayload.size());
         writeBigEndian32(body, static_cast<uint32_t>(toProtobufMsgId(baseMsgId)));
@@ -53,7 +52,7 @@ namespace core {
         return frame;
     }
 
-    bool MessageFramer::readLength(std::string_view buffer, int &length) {
+    bool MessageFramer::readLength(const std::string_view buffer, int &length) {
         if (buffer.size() < kHeaderLen) {
             return false;
         }
@@ -65,7 +64,7 @@ namespace core {
         return true;
     }
 
-    bool MessageFramer::readMsgId(std::string_view body, int &msgId) {
+    bool MessageFramer::readMsgId(const std::string_view body, int &msgId) {
         if (body.size() < kRawIntLen) {
             return false;
         }
@@ -73,7 +72,7 @@ namespace core {
         return true;
     }
 
-    void MessageFramer::writeBigEndian32(std::string &out, uint32_t value) {
+    void MessageFramer::writeBigEndian32(std::string &out, const uint32_t value) {
         out.push_back(static_cast<char>((value >> 24) & 0xFF));
         out.push_back(static_cast<char>((value >> 16) & 0xFF));
         out.push_back(static_cast<char>((value >> 8) & 0xFF));

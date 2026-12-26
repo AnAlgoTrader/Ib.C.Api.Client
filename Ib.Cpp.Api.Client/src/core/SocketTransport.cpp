@@ -12,8 +12,8 @@
 namespace core {
     static void closeFd(std::atomic<int> &fd) {
         if (const int old = fd.exchange(-1); old >= 0) {
-            ::shutdown(old, SHUT_RDWR);
-            ::close(old);
+            shutdown(old, SHUT_RDWR);
+            close(old);
         }
     }
 
@@ -21,7 +21,7 @@ namespace core {
         disconnect();
     }
 
-    bool SocketTransport::connect(const std::string &host, int port, std::string &error) {
+    bool SocketTransport::connect(const std::string &host, const int port, std::string &error) {
         if (isConnected()) {
             error = "Already connected";
             return false;
@@ -32,25 +32,24 @@ namespace core {
         hints.ai_socktype = SOCK_STREAM;
 
         addrinfo *result = nullptr;
-        const int rc = ::getaddrinfo(host.c_str(), std::to_string(port).c_str(), &hints, &result);
-        if (rc != 0) {
-            error = std::string("Host resolution failed: ") + ::gai_strerror(rc);
+        if (const int rc = getaddrinfo(host.c_str(), std::to_string(port).c_str(), &hints, &result); rc != 0) {
+            error = std::string("Host resolution failed: ") + gai_strerror(rc);
             return false;
         }
 
         int socketFd = -1;
-        for (auto *entry = result; entry != nullptr; entry = entry->ai_next) {
-            socketFd = ::socket(entry->ai_family, entry->ai_socktype, entry->ai_protocol);
+        for (const auto *entry = result; entry != nullptr; entry = entry->ai_next) {
+            socketFd = socket(entry->ai_family, entry->ai_socktype, entry->ai_protocol);
             if (socketFd < 0) {
                 continue;
             }
             if (::connect(socketFd, entry->ai_addr, entry->ai_addrlen) == 0) {
                 break;
             }
-            ::close(socketFd);
+            close(socketFd);
             socketFd = -1;
         }
-        ::freeaddrinfo(result);
+        freeaddrinfo(result);
 
         if (socketFd < 0) {
             error = std::string("Could not connect to ") + host + ":" + std::to_string(port) + " (" +
@@ -70,7 +69,7 @@ namespace core {
         return fd_.load() >= 0;
     }
 
-    bool SocketTransport::sendAll(std::string_view data, std::string &error) {
+    bool SocketTransport::sendAll(const std::string_view data, std::string &error) {
         const int socketFd = fd_.load();
         if (socketFd < 0) {
             error = "Socket is not connected";
@@ -79,8 +78,7 @@ namespace core {
 
         size_t sent = 0;
         while (sent < data.size()) {
-            const ssize_t n = ::send(socketFd, data.data() + sent, data.size() - sent, MSG_NOSIGNAL);
-            if (n > 0) {
+            if (const ssize_t n = send(socketFd, data.data() + sent, data.size() - sent, MSG_NOSIGNAL); n > 0) {
                 sent += static_cast<size_t>(n);
             } else if (n < 0 && errno == EINTR) {
                 continue;
@@ -93,7 +91,7 @@ namespace core {
         return true;
     }
 
-    bool SocketTransport::receiveExact(char *buffer, size_t size, std::string &error) {
+    bool SocketTransport::receiveExact(char *buffer, const size_t size, std::string &error) {
         size_t received = 0;
         while (received < size) {
             const int socketFd = fd_.load();
@@ -101,8 +99,7 @@ namespace core {
                 error = "Connection closed";
                 return false;
             }
-            const ssize_t n = ::recv(socketFd, buffer + received, size - received, 0);
-            if (n > 0) {
+            if (const ssize_t n = recv(socketFd, buffer + received, size - received, 0); n > 0) {
                 received += static_cast<size_t>(n);
             } else if (n == 0) {
                 error = "Connection closed by peer";

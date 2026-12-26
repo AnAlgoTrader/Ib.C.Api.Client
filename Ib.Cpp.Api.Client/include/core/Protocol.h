@@ -32,15 +32,15 @@ namespace core {
 
     inline constexpr int kNoValidId = -1;
 
-    inline constexpr bool isProtobufMsgId(int msgId) {
+    constexpr bool isProtobufMsgId(const int msgId) {
         return msgId > kProtobufMsgIdOffset;
     }
 
-    inline constexpr int toProtobufMsgId(int baseMsgId) {
+    constexpr int toProtobufMsgId(const int baseMsgId) {
         return baseMsgId + kProtobufMsgIdOffset;
     }
 
-    inline constexpr int fromProtobufMsgId(int msgId) {
+    constexpr int fromProtobufMsgId(const int msgId) {
         return msgId - kProtobufMsgIdOffset;
     }
 }

@@ -83,7 +83,7 @@ namespace session {
     }
 
     void SessionService::disconnect() {
-        std::lock_guard<std::mutex> lock(mutex_);
+        std::lock_guard lock(mutex_);
         const bool wasConnected = transport_.isConnected() || running_.load();
         running_.store(false);
         transport_.disconnect();

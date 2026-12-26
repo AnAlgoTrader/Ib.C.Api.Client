@@ -19,7 +19,7 @@ namespace core {
         void notify(Func func) {
             std::vector<observers::ObserverPtr> snapshot;
             {
-                std::lock_guard<std::mutex> lock(mutex_);
+                std::lock_guard lock(mutex_);
                 snapshot = observers_;
             }
             for (const auto &observer: snapshot) {
