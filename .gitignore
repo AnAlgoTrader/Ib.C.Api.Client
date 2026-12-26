@@ -426,3 +426,4 @@ FodyWeavers.xsd
 #*.lscache
 /build/
 /Library/build
+/Ib.Cpp.Api.Client/.idea
