@@ -2,6 +2,7 @@
 #include "ErrorMessage.pb.h"
 #include "ManagedAccounts.pb.h"
 #include "NextValidId.pb.h"
+#include "core/MessageCodes.h"
 #include "core/Protocol.h"
 #include "observers/ConnectionObserver.h"
 
@@ -35,8 +36,20 @@ namespace session {
                 if (!msg.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) {
                     return true;
                 }
-                observers_.notify<observers::ConnectionObserver>(
-                    [&](observers::ConnectionObserver &observer) { observer.onError(msg); });
+                switch (core::classifyMessage(msg)) {
+                    case core::MessageSeverity::Notification:
+                        observers_.notify<observers::ConnectionObserver>(
+                            [&](observers::ConnectionObserver &observer) { observer.onNotification(msg); });
+                        break;
+                    case core::MessageSeverity::Warning:
+                        observers_.notify<observers::ConnectionObserver>(
+                            [&](observers::ConnectionObserver &observer) { observer.onWarning(msg); });
+                        break;
+                    case core::MessageSeverity::Error:
+                        observers_.notify<observers::ConnectionObserver>(
+                            [&](observers::ConnectionObserver &observer) { observer.onError(msg); });
+                        break;
+                }
                 return true;
             }
             default:

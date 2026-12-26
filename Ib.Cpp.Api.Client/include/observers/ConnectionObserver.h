@@ -28,7 +28,15 @@ namespace observers {
         virtual void onManagedAccounts(const protobuf::ManagedAccounts & /*msg*/) {
         }
 
-        // TWS errors and local client errors (delivered as protobuf::ErrorMessage).
+        // Informational TWS status messages (e.g. farm connection is OK), classified by code.
+        virtual void onNotification(const protobuf::ErrorMessage & /*msg*/) {
+        }
+
+        // Non-fatal TWS warnings (e.g. connectivity restored with data loss).
+        virtual void onWarning(const protobuf::ErrorMessage & /*msg*/) {
+        }
+
+        // True TWS errors, local client errors and unrecognized codes.
         virtual void onError(const protobuf::ErrorMessage & /*msg*/) {
         }
 

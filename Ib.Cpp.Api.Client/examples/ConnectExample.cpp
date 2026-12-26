@@ -22,6 +22,16 @@ namespace {
             std::cout << "[managedAccounts] " << msg.accountslist() << std::endl;
         }
 
+        void onNotification(const protobuf::ErrorMessage &msg) override {
+            std::cout << "[notification] code=" << (msg.has_errorcode() ? msg.errorcode() : 0)
+                    << " msg=" << msg.errormsg() << std::endl;
+        }
+
+        void onWarning(const protobuf::ErrorMessage &msg) override {
+            std::cout << "[warning] code=" << (msg.has_errorcode() ? msg.errorcode() : 0)
+                    << " msg=" << msg.errormsg() << std::endl;
+        }
+
         void onError(const protobuf::ErrorMessage &msg) override {
             std::cout << "[error] code=" << (msg.has_errorcode() ? msg.errorcode() : 0)
                     << " msg=" << msg.errormsg() << std::endl;
