@@ -89,8 +89,31 @@ if(TARGET Threads::Threads)
 target_link_libraries(ibkr_proto PUBLIC Threads::Threads)
 endif()
 
+# ---------------------------------------------------------------------------
+# Client library (protobuf-only, organized by business domain)
+# ---------------------------------------------------------------------------
+add_library(ib_client STATIC
+    src/IbClient.cpp
+    src/core/MessageDispatcher.cpp
+    src/core/MessageFramer.cpp
+    src/core/ObserverRegistry.cpp
+    src/core/SocketTransport.cpp
+    src/session/SessionMessageDecoder.cpp
+    src/session/SessionService.cpp
+)
+add_library(Ib.Cpp.Api.Client::client ALIAS ib_client)
+
+target_include_directories(ib_client
+    PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include"
+)
+target_link_libraries(ib_client PUBLIC Ib.Cpp.Api.Client::proto)
+
 # Convenience aggregate target for the project name.
-add_custom_target(Ib.Cpp.Api.Client ALL DEPENDS ibkr_proto)
+add_custom_target(Ib.Cpp.Api.Client ALL DEPENDS ib_client)
+
+# Example showing observer registration and connect/startApi.
+add_executable(ib_connect_example examples/ConnectExample.cpp)
+target_link_libraries(ib_connect_example PRIVATE ib_client)
 
 message(STATUS "IBKR proto dir: ${IBKR_PROTO_DIR}")
 list(LENGTH IBKR_PROTO_FILES IBKR_PROTO_COUNT)
