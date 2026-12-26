@@ -5,35 +5,37 @@
 #include "IbClient.h"
 #include "observers/ConnectionObserver.h"
 
-class MyObserver : public observers::DefaultConnectionObserver {
-public:
-    void onConnectAck(const observers::ConnectAck& ack) override {
-        std::cout << "[connect ack] serverVersion=" << ack.serverVersion
-                  << " twsTime=" << ack.twsTime << std::endl;
-    }
+namespace {
+    class MyObserver : public observers::ConnectionObserver {
+    public:
+        void onConnectAck(const observers::ConnectAck &ack) override {
+            std::cout << "[connect ack] serverVersion=" << ack.serverVersion
+                    << " twsTime=" << ack.twsTime << std::endl;
+        }
 
-    void onNextValidId(const protobuf::NextValidId& msg) override {
-        std::cout << "[nextValidId] orderId="
-                  << (msg.has_orderid() ? msg.orderid() : -1) << std::endl;
-    }
+        void onNextValidId(const protobuf::NextValidId &msg) override {
+            std::cout << "[nextValidId] orderId="
+                    << (msg.has_orderid() ? msg.orderid() : -1) << std::endl;
+        }
 
-    void onManagedAccounts(const protobuf::ManagedAccounts& msg) override {
-        std::cout << "[managedAccounts] " << msg.accountslist() << std::endl;
-    }
+        void onManagedAccounts(const protobuf::ManagedAccounts &msg) override {
+            std::cout << "[managedAccounts] " << msg.accountslist() << std::endl;
+        }
 
-    void onError(const protobuf::ErrorMessage& msg) override {
-        std::cout << "[error] code=" << (msg.has_errorcode() ? msg.errorcode() : 0)
-                  << " msg=" << msg.errormsg() << std::endl;
-    }
+        void onError(const protobuf::ErrorMessage &msg) override {
+            std::cout << "[error] code=" << (msg.has_errorcode() ? msg.errorcode() : 0)
+                    << " msg=" << msg.errormsg() << std::endl;
+        }
 
-    void onConnectionClosed() override {
-        std::cout << "[connection closed]" << std::endl;
-    }
-};
+        void onConnectionClosed() override {
+            std::cout << "[connection closed]" << std::endl;
+        }
+    };
+}
 
 int main() {
     IbClient client;
-    auto observer = std::make_shared<MyObserver>();
+    const auto observer = std::make_shared<MyObserver>();
     client.addObserver(observer);
 
     ConnectionOptions options;
@@ -45,7 +47,6 @@ int main() {
         return 1;
     }
 
-    // Keep running briefly to receive TWS startup notifications.
     std::this_thread::sleep_for(std::chrono::seconds(5));
     client.disconnect();
     return 0;

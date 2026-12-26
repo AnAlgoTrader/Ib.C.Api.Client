@@ -11,32 +11,36 @@
 #include "core/SocketTransport.h"
 
 namespace session {
+    // Session/connection domain service: v100+ handshake, StartApiRequest and the read loop.
+    class SessionService {
+    public:
+        SessionService(core::ObserverRegistry &observers, core::MessageDispatcher &dispatcher);
 
-// Session/connection domain service: v100+ handshake, StartApiRequest and the read loop.
-class SessionService {
-public:
-    SessionService(core::ObserverRegistry& observers, core::MessageDispatcher& dispatcher);
-    ~SessionService();
+        ~SessionService();
 
-    SessionService(const SessionService&) = delete;
-    SessionService& operator=(const SessionService&) = delete;
+        SessionService(const SessionService &) = delete;
 
-    bool connect(const ConnectionOptions& options);
-    void disconnect();
-    bool isConnected() const;
+        SessionService &operator=(const SessionService &) = delete;
 
-private:
-    bool sendStartApi(const ConnectionOptions& options);
-    void notifyError(int code, const std::string& message);
-    void readLoop();
+        bool connect(const ConnectionOptions &options);
 
-    core::ObserverRegistry& observers_;
-    core::MessageDispatcher& dispatcher_;
-    core::SocketTransport transport_;
+        void disconnect();
 
-    std::mutex mutex_;
-    std::thread readerThread_;
-    std::atomic<bool> running_{false};
-};
+        [[nodiscard]] bool isConnected() const;
 
-}  // namespace session
+    private:
+        bool sendStartApi(const ConnectionOptions &options);
+
+        void notifyError(int code, const std::string &message) const;
+
+        void readLoop();
+
+        core::ObserverRegistry &observers_;
+        core::MessageDispatcher &dispatcher_;
+        core::SocketTransport transport_;
+
+        std::mutex mutex_;
+        std::thread readerThread_;
+        std::atomic<bool> running_{false};
+    };
+}

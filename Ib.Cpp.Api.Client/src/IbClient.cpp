@@ -1,4 +1,5 @@
 #include "IbClient.h"
+#include "session/SessionMessageDecoder.h"
 
 IbClient::IbClient() : session_(observers_, dispatcher_) {
     dispatcher_.addDecoder(std::make_shared<session::SessionMessageDecoder>(observers_));

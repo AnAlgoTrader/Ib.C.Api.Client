@@ -1,29 +1,31 @@
 #pragma once
 
-#include <memory>
-
 #include "ConnectionOptions.h"
 #include "core/MessageDispatcher.h"
 #include "core/ObserverRegistry.h"
 #include "observers/IbObserver.h"
-#include "session/SessionMessageDecoder.h"
 #include "session/SessionService.h"
 
 // Public facade: exposes all API methods to the user and delegates to domain services.
 class IbClient {
 public:
     IbClient();
+
     ~IbClient() = default;
 
-    IbClient(const IbClient&) = delete;
-    IbClient& operator=(const IbClient&) = delete;
+    IbClient(const IbClient &) = delete;
 
-    bool connect(const ConnectionOptions& options = {});
+    IbClient &operator=(const IbClient &) = delete;
+
+    bool connect(const ConnectionOptions &options = {});
+
     void disconnect();
-    bool isConnected() const;
+
+    [[nodiscard]] bool isConnected() const;
 
     void addObserver(observers::ObserverPtr observer);
-    void removeObserver(const observers::ObserverPtr& observer);
+
+    void removeObserver(const observers::ObserverPtr &observer);
 
 private:
     core::ObserverRegistry observers_;
